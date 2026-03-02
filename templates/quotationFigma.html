@@ -1,0 +1,1600 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Invoice - Quotation-2</title>
+    <!-- html2pdf.js library for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Noto Sans", sans-serif;
+        color: #2a2a2a;
+        background: #f5f5f5;
+
+        margin: 0;
+      }
+
+      /* Main Container - A4 size */
+      .main-container {
+        width: 794px; /* A4 width at 96 DPI */
+        /* /* min-height: 1123px;  */
+        background: #fff;
+        margin: auto;
+
+        /* width: 595px;
+
+        background: #ffffff;
+        margin: 0 auto; */
+        padding: 32px;
+        /* Top/Bottom: 15mm, Left/Right: 20mm */
+        position: relative;
+        box-sizing: border-box;
+
+        page-break-after: avoid;
+        page-break-inside: avoid;
+
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Download PDF Button */
+      .pdf-button-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+      }
+
+      .pdf-button {
+        background: #05595b;
+        color: #fff;
+        border: none;
+        padding: 12px 24px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        border-radius: 4px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      .pdf-button:hover {
+        background: #044a4c;
+      }
+
+      /* Table-based layout styles */
+      .layout-table {
+        width: 100%;
+        border-collapse: collapse;
+        border-spacing: 0;
+      }
+
+      .layout-table td {
+        vertical-align: middle;
+        padding: 0;
+      }
+
+      /* Header Section */
+      .header-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .header-table td {
+        vertical-align: middle;
+        padding: 0;
+      }
+      .logo-cell {
+        width: 22%;
+      }
+      .logo-cell svg {
+        width: auto;
+        height: 85px;
+        margin-left: -9px;
+      }
+
+      .layout-table td.logo-cell {
+        padding-right: 50px;
+        vertical-align: middle;
+      }
+
+      .logo-box {
+        font-family: Segoe UI;
+        font-size: 15px;
+        font-weight: 400;
+        color: #000000;
+        text-transform: uppercase;
+        text-align: center;
+        vertical-align: middle;
+        display: table-cell;
+        background-color: #f3f3f3;
+        height: 64px;
+        width: 128px;
+      }
+
+      .company-name {
+        font-size: 9px;
+        font-weight: 600;
+
+        color: #2a2a2a;
+
+        margin-bottom: 6px;
+        line-height: normal;
+      }
+
+      .company-details {
+        padding-left: 8px;
+        color: #706f6f;
+        line-height: normal;
+        margin-top: -7px;
+        border-left: 1px solid #ededed;
+        width: 226px;
+        height: 79px;
+      }
+
+      .company-details-bottom {
+        padding-left: 8px;
+        color: #706f6f;
+        line-height: normal;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        /* width: 197px; */
+        width: 225px;
+        height: auto !important;
+      }
+
+      .company-details-main-box {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        /* width: 189px;
+          height: 50px; */
+      }
+
+      .company-address {
+        display: flex;
+        gap: 8px;
+      }
+
+      .company-name-botttom {
+        font-size: 9px;
+        font-weight: 600;
+        line-height: normal;
+        color: #1e1e1e;
+      }
+
+      .address-img {
+        min-width: 10px;
+        min-height: 10px;
+      }
+
+      .company-details-item {
+        display: inline-block;
+        vertical-align: middle;
+        /* margin-right: 6px; */
+        line-height: normal;
+
+        font-size: 9px;
+        font-weight: 400;
+      }
+
+      .bottom-contact-person {
+        display: flex;
+        gap: 8px;
+        font-size: 9px;
+        font-weight: 400;
+        line-height: normal;
+      }
+
+      .phone-email {
+        display: flex;
+        gap: 16px;
+      }
+
+      .phone-email-item {
+        display: flex;
+        gap: 8px;
+      }
+
+      .company-details-item span svg {
+        width: 13px;
+        height: 13px;
+        vertical-align: middle;
+      }
+
+      .icon {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        vertical-align: middle;
+        /* margin-right: 6px; */
+        fill: #666;
+      }
+
+      .quotation-title-cell {
+        text-align: right;
+      }
+
+      .quotation-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: #1e1e1e;
+        line-height: normal;
+      }
+
+      .barcode-placeholder {
+        width: 96px;
+        height: 24px;
+        margin-left: auto;
+      }
+
+      /* Details Section */
+      .details-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 15px;
+      }
+
+      .customer-section {
+        width: 209px;
+        height: 92px;
+        gap: 4px;
+      }
+
+      .customer-section-inner {
+        border: 1px solid #ededed;
+        position: relative;
+        padding: 12px 0px;
+        height: 100%;
+        border-radius: 4px;
+        width: 265px;
+      }
+
+      .customer-title {
+        font-size: 10px;
+        color: #706f6f;
+        background-color: #fff;
+        position: absolute;
+        top: -7px;
+        left: 10px;
+        font-weight: 400;
+        padding: 0 2px;
+      }
+
+      .customer-section .company-details {
+        border: none;
+        padding: 0 !important;
+        gap: 4px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .customer-info-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .customer-info-table td {
+        padding: 4px 0;
+        font-size: 13px;
+        vertical-align: top;
+      }
+
+      .customer-info-table td:first-child {
+        font-weight: 700;
+        width: 140px;
+        color: #2a2a2a;
+      }
+
+      .customer-info-table td:last-child {
+        color: #2a2a2a;
+      }
+
+      .customer-info-table .icon-cell {
+        width: 20px;
+        padding-right: 6px;
+        vertical-align: top;
+        padding-top: 4px;
+      }
+
+      .customer-info-table .icon-cell svg {
+        width: 12px;
+        height: 12px;
+        fill: #666;
+      }
+
+      .quotation-details-section {
+        width: 50%;
+        text-align: right;
+        vertical-align: top;
+      }
+
+      .quotation-details-table {
+        width: 65%;
+        border-collapse: collapse;
+        margin-left: auto;
+      }
+
+      .quotation-details-table td {
+        padding: 3px 0;
+      }
+
+      .quotation-details-table td:first-child {
+        text-align: left;
+        font-size: 9px;
+        font-weight: 600;
+        line-height: normal;
+        padding-right: 15px;
+        color: #706f6f;
+      }
+
+      .quotation-details-table td:last-child {
+        text-align: right;
+        color: #706f6f;
+        font-size: 9px;
+        font-weight: 400;
+      }
+
+      .remark-label {
+        font-size: 9px;
+        color: #111111;
+        font-weight: 400;
+        padding: 0px 0px 4px 8px;
+        text-align: left;
+        margin-left: -8px;
+      }
+
+      .remark-value {
+        font-size: 9px;
+        color: #706f6f;
+        font-weight: 400;
+        padding: 4px 8px;
+        text-align: left;
+      }
+      .signature-image {
+       
+        height: 25px;
+    
+        margin-top: 20px;
+        margin-bottom: 5px;
+      }
+      /* Items Table */
+      .items-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 6px;
+      }
+      .items-table tfoot {
+        position: sticky;
+        bottom: 0;
+        top: auto;
+        left: 0;
+      }
+      .items-table th:first-child,
+      .items-table tbody tr td:first-child {
+        text-align: center;
+      }
+
+      /* .items-table thead {
+          background: #E6E6E680;
+      } */
+
+      /* .items-table thead th {
+        background: #f3f3f3;
+        text-align: right;
+      } */
+
+      .items-table th {
+        padding: 8px 4px;
+        text-align: left;
+        font-size: 9px;
+        font-weight: 600;
+        color: #1e1e1e;
+        background: #f3f3f3;
+        /* text-align: right; */
+        /* border: 1px solid #C6C6C8; */
+      }
+
+      .items-table thead th:first-child,
+      .items-table tbody td:first-child {
+        padding: 6px 4px;
+      }
+      /* .items-table tfoot td:first-child{
+        padding :8px 0px 8px 4px;
+      } */
+      .items-table thead th:nth-child(2) {
+        width: 80px;
+      }
+
+      .items-table th:nth-child(2),
+      .items-table td:nth-child(2) {
+        text-align: left;
+        padding-left: 8px;
+      }
+
+      .items-table th:nth-child(9),
+      .items-table th:nth-child(10),
+      .items-table th:nth-child(12),
+      .items-table td:nth-child(9),
+      .items-table td:nth-child(10),
+      .items-table td:nth-child(12) {
+        text-align: right;
+      }
+
+      .items-table th:nth-child(11),
+      .items-table td:nth-child(11) {
+        text-align: center;
+      }
+
+      .items-table td:last-child {
+        text-align: right;
+      }
+      .items-table td {
+        padding: 3px 4px;
+        text-align: left;
+        font-size: 9px;
+        font-weight: 400;
+        color: #706f6f;
+        /* border: 1px solid #ddd; */
+        background: #ffffff;
+      }
+
+      .items-table tbody tr:nth-child(even) td {
+        background-color: transparent;
+        border-bottom: 1px solid #e6e6e6;
+      }
+
+      /* Summary Section */
+      .summary-container-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 8px;
+      }
+
+      .summary-container-table td {
+        vertical-align: top;
+      }
+
+      .summary-wrapper {
+        /* width: 280px; */
+        margin-left: auto;
+
+        display: flex;
+        justify-content: space-between;
+        /* left + right */
+        align-items: flex-start;
+        width: 100%;
+        margin-top: 8px;
+      }
+
+      /* .subtotal-above {
+          text-align: right;
+          font-size: 11px;
+          font-weight: 600;
+          color: #343434;
+          margin-bottom: 8px;
+          padding-right: 12px;
+          background-color: #E6E6E680;
+          padding: 6px 12px;
+      } */
+
+      .subtotal-above {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        height: 34px;
+        text-align: right;
+        font-size: 9px;
+        font-weight: 700;
+        color: #1e1e1e;
+        margin-bottom: 8px;
+        padding-right: 12px;
+        background-color: #f3f3f3;
+        padding: 6px 4px;
+      }
+
+      .total-text {
+        font-weight: 700;
+        font-size: 9px;
+        color: #1e1e1e;
+      }
+
+      .total-amount {
+        font-weight: 700;
+        font-size: 9px;
+        color: #1e1e1e;
+      }
+
+      .summary-table {
+        margin-left: auto;
+        /* pushes table to right */
+        width: 214px;
+        /* fixed width like Figma */
+        border-collapse: collapse;
+        padding-right: 8px;
+      }
+
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        font-weight: 400;
+        line-height: normal;
+        color: #1e1e1e;
+      }
+
+      .summary-row-bold {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: normal;
+        color: #1e1e1e;
+      }
+
+      .summary-row-head {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding-bottom: 8px;
+      }
+
+      .summary-table td {
+        padding: 2px 12px;
+        font-size: 12px;
+        color: #2a2a2a;
+      }
+
+      .summary-table td:first-child {
+        font-weight: 400;
+        font-size: 10px;
+        line-height: normal;
+        text-align: left;
+        color: #1e1e1e;
+      }
+
+      .summary-table td:last-child {
+        font-weight: 400;
+        font-size: 10px;
+        text-align: right;
+        line-height: normal;
+        color: #1e1e1e;
+      }
+
+      .summary-table tr.total-row td {
+        font-weight: 600;
+        font-size: 10px;
+        line-height: normal;
+        color: #1e1e1e;
+        padding-top: 6px;
+        padding-bottom: 6px;
+      }
+
+      .total-row {
+        border-bottom: 1px solid #d2d2d2;
+        border-top: 1px solid #d2d2d2;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: normal;
+        display: flex;
+        justify-content: space-between;
+        padding-bottom: 6px;
+        padding-top: 6px;
+      }
+
+      .note-section {
+        /* max-width: 55%; */
+        width: 396px;
+        height: 60px;
+        min-height: 40px;
+        border-radius: 4px;
+        gap: 8px;
+        padding: 8px;
+        border: 1px solid #ededed;
+      }
+
+      .note-title {
+        font-size: 10px;
+        font-weight: 400;
+        margin-bottom: 6px;
+        color: #706f6f;
+      }
+
+      .note-content {
+        font-size: 14px;
+        color: #555;
+        line-height: 1.5;
+      }
+
+      /* Notes and Terms Section */
+      /* .notes-terms-table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-bottom: 15px;
+      } */
+
+      /* .notes-terms-table td {
+          vertical-align: top;
+          padding: 0 10px 0 0;
+          width: 50%;
+      } */
+
+      .terms-title {
+        font-size: 10px;
+        font-weight: 400;
+        color: #706f6f;
+        line-height: normal;
+      }
+
+      .note-content,
+      .terms-content {
+        border: 1px solid #ddd;
+        padding: 10px;
+        min-height: 60px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #2a2a2a;
+        background: #fafafa;
+      }
+
+      /* Signatures Section */
+      .signatures-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 8px;
+      }
+
+      .signatures-table td {
+        text-align: center;
+        width: 33.33%;
+      }
+
+      .shift-right {
+        margin-left: 12px;
+      }
+
+      .shift-receive {
+        margin-left: 24px; /* slightly more so it becomes visible */
+      }
+
+      .signature-line {
+        border-top: 1px solid #ededed;
+    
+
+        padding-top: 4px;
+
+        margin-right: auto;
+        font-size: 9px;
+        font-weight: 400;
+        color: #1e1e1e;
+      }
+
+      /* Footer */
+      .footer-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .footer-table td {
+        font-size: 9px;
+        font-weight: 400;
+        color: #706f6f;
+        padding-top: 8px;
+      }
+
+      .footer-table td:first-child {
+        text-align: left;
+      }
+
+      .footer-table td:last-child {
+        text-align: right;
+      }
+
+      .customer-info-table svg {
+        width: 14px;
+        height: 14px;
+        vertical-align: middle;
+        margin-right: 8px;
+      }
+
+      hr {
+        height: 1px;
+        border: none;
+        background-color: #ededed;
+        color: #ededed;
+        margin: 14px 0px;
+        width: 100%;
+        /* margin: 24px 0 28px 0; */
+      }
+      .barcode-image {
+        width: auto;
+        height: 37px;
+      }
+      .footer-main {
+        width: 100%;
+        /* position: absolute; */
+        /* padding: 32px; */
+
+        padding: 4px 0px 0px 0px;
+      }
+
+      .content-area {
+        flex: 1;
+      }
+
+      /* Print Styles */
+      @media print {
+        body {
+          background: #fff;
+          margin: 0;
+          padding: 0;
+        }
+
+        .main-container {
+          width: 794px;
+          background: #fff;
+          margin: auto;
+          padding: 20px;
+          box-sizing: border-box;
+
+          page-break-after: avoid;
+          page-break-inside: avoid;
+        }
+
+        .pdf-button-container {
+          display: none;
+        }
+
+        /* .main-container {
+          margin: 0;
+          padding: 0;
+
+          page-break-after: always;
+        } */
+
+        @page {
+          size: A4;
+          margin: 0;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- PDF Download Button -->
+    <div class="pdf-button-container">
+      <button class="pdf-button" onclick="downloadPDF()">Download PDF</button>
+    </div>
+
+    <!-- Main Content Container with exact dimensions -->
+    <div class="main-container" id="quotation-content">
+      <div class="content-area">
+        <table class="header-table">
+          <tr>
+            <td class="logo-cell">
+              <svg
+                width="161"
+                height="65"
+                viewBox="0 0 128 65"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                xmlns:xlink="http://www.w3.org/1999/xlink"
+              >
+                <rect
+                  width="128"
+                  height="65"
+                  fill="url(#pattern0_21978_5618)"
+                />
+                <defs>
+                  <pattern
+                    id="pattern0_21978_5618"
+                    patternContentUnits="objectBoundingBox"
+                    width="1"
+                    height="1"
+                  >
+                    <use
+                      xlink:href="#image0_21978_5618"
+                      transform="scale(0.00390625 0.00769231)"
+                    />
+                  </pattern>
+                  <image
+                    id="image0_21978_5618"
+                    width="256"
+                    height="130"
+                    preserveAspectRatio="none"
+                    xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAACCCAYAAACpfRYBAAAACXBIWXMAABYlAAAWJQFJUiTwAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAADA0SURBVHgB7Z0JcF3F0ajPPbqSbFneLeFFXjDejbEB4wUw3o3NFsKSVMJLgJBAkYS8JORPvfrrf3n85K/6X1UqyfNjCRXAYUkghOUHg40BGy9gAwZjg/ECMTbyJsv7LlmS7/37O5xWxocr6Z5zFMmypquOru6dM9Mz09M9PT3dMwnHcRLypOVx161bl9y9e7e7evXqgsLCwsnTp0//nz169LiYtE2bNm17/fXXn92xY0ep67pO//79z5s5c+YNkt4pkUik1q5d+8Wrr776bHl5+Q75nhgxYsSFV1xxxXVFRUWFkj+1Zs2aTyX/c5K+R5Jzzj///DGS/2vdunUrqK6uTgnOT5YuXfpf+/fv3yflJyV9/LRp067u1KlTm5qampPvv//+moULF849fvz4AcmfO27cuMsmT548q3379nmS/+SKFStWvvnmm68cPHjwSEFBQd748eOnSv5p8n9uVVXVyWXLlr21ZMmSBZL/eBuBiRMnzpBnUn5+fvLEiRM1ixcvXvLOO++8XinQtm3bdpMmTbriYoG8vLycY8eO1Ujd3njvvfcWCa4qKbO9pF8jdRidm5ubc/To0RPStgVSh2WpVKpa6tSZto0dO3aktCXnwIEDJ1577bW5H3744Qra0qVLl66Sft0FF1wwXNriSpuPv/HGGy9KH66U/KnOnTt3nzFjxvXShwMlv7t3797DCxYseOHTTz9dffLkyXT37t17SdNuHDJkSD/Sd+7ceVD6/jlJX0t67969+1555ZU3Dhw4sATabd26de+8efP+9sUXX2yU9ES/fv3OIV1o2J3vpaWlZVL+s9u2bdsE7eT3IYL/hpKSkiLGBrSX+j8neL7waT9CaHvDWWed1Rnar1+//gvyy9jwaD98+HCP9pJeSPpHH330GfWTduymPqNGjRoza9asa7t27Vog/QHt1wttnjdoP07ad03Hjh3bSP1SH3zwwRrp37kVFRX7fdpPmDJlyiwZo/k+7d8X2r8M7YW0eZdccskUyT/doP1yKX++0n7ChAkzZOzU0l5ou3T58uWvGbSfKaS/FNpLFsbGQmgvdT3h0/4qqcMYaC9j44S0/TVJXyrp1VKnTpdffjm0H5VMJj3aS91fXrVq1XKT9tLG4dAuSHtJP0v4DtoPIn3Pnj1HpfznoT3pwi+9hDY3Dhs2zKN9WVnZwfnz59fSXmjWR/r+G4MHD4b2qe3bty9ZtGjRfdK0JTJuqoVW6XvuuaeKNHgf5nduvPHGnNGjRw/4wQ9+MF06oLvg6ZpOp0dLZw+T/wvkfwdCymeFvH6SPII7V37Ll0Y5gtiVh98r5TcvXYD0NvI4UgZ4akj3ETtSVp6UkZ+Tk0PZCeksKaqG/CnyyJMn7+SDm4rKu9WC4oSmy/c8KTcftAxiea9a3jtB+T7OfMpgwIJfoEreqW24PHnUX/Cn5Z2EfFYJ/iq/na7UJ0/KzfOFo5dfygF/mnR5P1++58qTlnz8WEkdKI/+oO05NO7LtibkPdpG+dQ3B9wygFy/bZRf6deP93MEP+W7fl2pQIV8rwmmCwO4DAy/b2v8vs+Rd9rKO7zrypMSnJWCp8Yvy0unevKAPOXXz0uX35KS3oa+J39DtJe8J2m/SXt52mjfNwfteUfHXhjaky7foX1+GNrLe9WkQxNoL21yfbon/L45hfakUzD4/b7JSHvKgPZ+G7OmPcLB/35Evm+QsfauCLQjhw4d2jd37tx5t99++yavv0By33339fjud7/7rzJz/Q8IT714pHE5dDIdw0Dxx3MtMABEwqZEivKOK8LV0XekcqRBAAZPQiqQkAqcki5SyZHGpEQSk0ZDTymf/FRS8/+jTf9I9/F76eCnDAaOn6b5XcHhgF9xgJt6S56U/O5Kfqcu/Iz5TOmUAX55vLZr+eAnTfon7Q8iLx2G1HSZzRgMKT8fAueUsqErs6PzJcNlTAc3eBgMZvnQzP+9Nr9JG9LBD10Vf7Bvoa3mb0m01zTqpfkpH/prOmngj0N7ypCnTtrTRl+gNDntqTv5fWHlSNtTCFnJmpa2VIim9GeB/7zrrrvKKDkh6nJvYf6Jos50gBI0WMFvuOtL21Mq4hPF1UqJuuRkAISJN2B4TPAlvKsV98dbnflN8GeC2nQ6PPiOmd8QCF+pv5bv1+cr+flD+cG8Zv5M5TtfzjZeB0KsusoGMuStTfcJ/hX8mq6Drr78QdqQB8bW9Lr6jj8tnfakZ6KfE4P2yhd10V7T+dNctPc1IAQO76I1OcLbebK0mjh16tQ/yW+7PNGCBJWPJFIkKGnrA7PT/GWCEwV8VfOfnqe+spoiTzC/9ldz4I9blqV9PJzNQXt/SYbAzZfJvq332y233JInRqyhUmiRzAjRqGjBgoWWAvB4kdgCzhVjYJukqALfKC4u/roIgI6NOatYsGDh9ARZ8rSXHZprZDcnlbz++uv/t/xQLAaNJGt/KwQsWDhzAf4W9T/Zt2/fyWzlY0E8R9YGHRx/i8aCBQtnNrA5IzwvO/5tS5KyJcD+Zh7bEY4FCxbOeGBrkC1MHJfcOXPm/GHnzp2b2RONasm1YMFCy4HCwsJ0aWnp5kcfffQP7ty5cx8uLy8vdb50WGkWsHYHCxaaDvCAxKX/pZde+iPefsfxUY7DhHE1B6t5tFyISzsr/JsWlF64lR85cuS4265duyK8g5wYEJeIp4MAsEIoGljat0wQm19+ly5dipO33nrrv/Tq1Yuos4Tv9591IaY3U1hvsKA3V2PMJGHKwCNK38dDKmx+9etW3PpbtmDii9J2M09U/JnKCos/Lu394B8nDljahyunsrLS7dOnz8BbbrnlXxIVFRXVAgSuESjghpHo6mdNYITZqdkCuPA9IJAirAuyGfjBE8UdlTwaJBQ2nxlU5Ad+hCmitgwN5IiSlz4Hf1jBrWVgDQZ/mL5XsLRv0bRP+QFaXihl+ujRo150ESGKTkiIMniCUEcgSJPgj+tX3pz4G2v2jONbHhcs7Zue9oRvc06FLP+dxN69e4/jByC/50QoyJNgKsnCEpMORIL7YY2hOlRxIcF1FguDPxgaqvUJg5/3mUV4orRdpTh9EJagir+goCBy3xMF54cthx7MlvYtk/bk4+AQ0fzxA6hy//jHP/5+y5Ytm2VvMLIojruOiYMzTjlR1k+NiT9Tef/sPI0NlvbxoanpKIIzvXXr1s+F9/+fO2/evCfKyspK/dNRQhWkkqsxQjrDdkJQasbdxoyjzkUN6Yw7CKP2veI3y4qCX8uxtA+fJy7t1XgZpe9xBd69e/fWhQsXPo7Rr5I1gWPBQiuBOALjDIKTsgSqdGUvsKesY9qeDuqkBQsWmgZkGdCmc+fOvdybb775X/v16zeIY4PiWGQtWLDQMkAme7dXr16Db7311v+VvOaaa2aKNTJHHu/4UceCBQtnNMDrxcXFZ1199dWzXFEFkhwFZtdFFiy0HoDnOQQ0WV5eflQ+OMM9nEuSBQsWWiRw1Pjx48dPHjp0qCJHDIC5RUVFvc4+++wunLHuhAS2I8KeJqygLo16pHOUFQjurHomeljcQKYjr8OUAe7gmfnZ5kXr0iOxo7Q9bt+DX4/Ebg78zUV7hdZKe9H6U59//vmnTz755B/d5cuXP7Vv376tUol0nP1QCxYsnP7gC178AHYsXbr0Kbeqqqrav8HGggULrQQICIL33W7duvVt06ZNgd0AsNBawI51x+FE0K5du/ZL3nbbbf/Wv3//wWIU8PwAwuwGqCuicVVSKIjjzhl0JY1qAwDU/6Gp4+lNd9qw4Lt0Rmq74jfLioIfaG7aB8sKi7u10d7Pgx/AkO9///v/lhA1oAYnIPlMEw4c1hkIQ4TGdIdtDJXBCERUVtRtSPDrxY9R8Ndxp1/WQNt5ouDWe9/quNeuQaDPwe3fAhwqL/gxQmk8fxSwtG95tPf7XS9dTXEKUJqLHbmt1L+uOhTQkDgehFQoiiW1sfAbl3xGApgobkx5VPxqSY5qxQfCHkhhgqV9y6Q9AoBrALxw4m3bth1u375928LCwtywcdUa0+1fBR36ZBcelWJxYro5lUWXImFwA3q1c9jIKq2vf012KHXMXDrFwQ9uvRk3Cn7t9zjx/Jb2LYv2WoRo/TWHDh06hh9Aqnfv3iU9evTohloQVp3QvdSwkkjVNnMvNyxucy9Vf8s2L0BHgj/OLAQBwu7lmvHkupccdS2o+MMwoPaduZccdQlhad+yaA906NAhtX79+o2PP/74/fgBPLd///4dToR7ARrDGKLlxDUERcUdFX9jQmO2JUqeOEbAYFlh8VvaNy3tfW0hvWvXrrKFCxc+j9GPOwHSzdkJFixYaFoQIXAScIuKigbKWqRdVCOSBQsWWhaw1BcDYCFHg+fMnj378f79+w+TdUEBCWEK0u2MOJboxvTnjoo/qj83EGUdaJYR15+8uX35Le1bHu2lzhwJ3m7AgAHDklOmTBkvlkxXLKrcC2DVAAsWznDgZuDi4uIuogFc7HIjiD0IxIKF1gXwPLzvlpaW7jt+/HhVlEtBLFiw0PIAXj969GjV1q1b97EAqRRVoG+vXr2K5P/QfgB2HWhtAJb2LYv27du3T61bt279nDlzfu++8847Lx88eLDMieAH0FhgtyAtWGgaUD+APXv2lK9cuXI+pwN53BeHCeOaEKwJouVCXNpZ4d9skOJYMK4JHtauXbvCOIRsDk+2xgYrhKKBpX3LA7b7hec7yPb/8OQPf/jDe3r37j1AfvQWgmH9mnU90pLdSeOcqRcsKwx+0y88m/dN3PoE08LgN8tr6B3zPa17Y9DeLCdYD/OdILQm2mfCH5X2vH/s2DH3nHPOGfLjH//4nkR1dfXJyspKSkuH3QnQgBCNCAvbGI1IC3tHu4mfiCiNCIuCXyPSooLiDw6khgijwTjgzzYgxAxk0Ygw+t7En+2A0GCc3NzcevGbfRoUAIo/Lu1NZtDHPJwmU91OB9prPH8U3Er7OAIoCn6fbqm2bdsm2rRpk649D0AKS7kRaqOWZFMqhqkMAiTqoQhA3Igu82TasEC7vTvWAwTQq5+zAbUk1wXav4SOmn2sUWAmyfSQiWxCa01LcvB90vT6awREXXRV3NAQRowSUhyMiAtqBjwadhykU3PSnnqBO855Ag3RviH8USI5/TBuj9e98wD+/ve/l8kg7lJYWJgf9ohkleJRY7p1EOrBDmEkmTZat5LC4DdxE1Me9mhqUwIjPE2gDiJdvaeuG1zNWQ7cphQ3GQACMUuAZ9euXY7s3aK+OUeOHPF+I71r165s69Ti1BNy6htcil/fMdsPPoQa9Th8+LAjO0RORUVFbew5YwShwCNjxunSpYtXD8WrM3J9YNJr//79Hg7oQPt4SKMO2i7wdOjQwcOJYAUHYG5jNhXtAW2fajBhliH10T4MfhXQeiJQtvj9ScOVPq/cvn37weTs2bPvuemmm+4cN27ceUJwN856LmyeoHoZVpUxiR6mDnXNNtkCnchglA50Xn75Zeejjz7yCKFMefXVVzuXX365J5wyzTAN4acsymGAbtiwwZE9Ww/Hxo0bPUEAQ+oggFHOOussR4y5znnnnedcfPHF3v9oDPQPzFLX2toExQmD067Nmzc7a9as8XDzHWGge/7ghSF79OjhnH322c6IESOc4cOHO927d/fKqE8bVI3iwIEDXptWrFjhtbG8vNz7TQ/YoP4Il5KSEmfgwIHOBRdc4IwaNcr7jfabgrcpaa8Q1QZS12QQFkzNIyx+oXWqtLR045/+9Kc/JFetWvXGrFmzrictqhofthPMysSBKB3XGOWoADh06JDz2muvOUuXLvV+pz1I5b59+zrTp0+PVD+dgZkZX3nlFef555931q5d6+zbt8+b/XRtbJat9enYsaPHJNddd53z9a9/3dMO+D2TEFBQLQ7GRbOgLQi1Dz/80CkrK/MYXx1OTFAVmPZ26tTJY9Kbb77ZueGGG7yyMp21p3X54IMPnOeee85ZsmSJs2XLFk+r0XYFGRMclCcWa+eaa65xrr32Wg8Xv2Xqi7DQWGMoLMQd+1pGRL5LC613w/tJ3w/Am0qbqzNaMqg3mmoj9a2Z6wPykBeVl9n3ySefdJ544glv9s109pz5XdVJZsaFCxc6q1evdr744gvnzjvvdHr16lWnECAfacy2zMBPPfWUM2fOHOfzzz8/pU31tR1GR23fs2ePM2HChDrfBQ/vzps3z/n973/vvP/++/XaDbR9igNtRJarzrvvvuvcfvvtnoClr6Kcy9cYzNfSgX5HE0iKCjdK1lidZXAk4hyw2Foh6MqqxpmwoDPd3r17nUcffdR58MEHvRk5uGWkNg8+lfFNZuU7zPzAAw94GsPdd9/tqer6frDuaA8Imccff9zDCf4gg+jxWTCxabg1D+WUbSVPAKARBPOrAEKjuffee71lRdDepOt5xWHuMAB80h+LFi3yNC+Yf9q0abU2EgvZA7wu9pUOslS8IPmTn/zk32Xt1k+kuGslY3hoDK2JfmdAM5Bhkscee6yW+TUd5ujZs6czcuTI2jU+TASzs0Rg1kYDUIBJZI3nFBcXO7Lf6y0rTEbRbTCWGjD/fffd5/1vAkyJAQ6Ve+jQoU63bt08QQAelgdoGeCl3EsuucQ5//zzvXQTjxpCWVL85je/8ZhfDb5qT2DpMmzYMGfw4MHesoW2Ioh495NPPjlFEOoSAiGJ0BkwYID3fpydpNYEfr+7vXv3HgbvJ0ePHj0CPwB5Im0DWogPOqMz2J955hlPnTaFMbPipZde6tx6663OhRde6GkKvK8z5aZNm7x8zz77rMf4ylz8/7e//c1jToyDprVcmebtt992/vznP9cyv+alfIx7rOmZ2dEizNkZIxx5YMatW7c6kyZN8oRMprZh5X/hhRc8ox9Cy2R+GPi2225zpkyZ4hn41C8BIbJ7925PID7yyCOe8dMUAmgCr776qnPHHXd4WoeF7MDfvUqJEbfDmDFjhictzzcfKJPD0DAUg5q1sckkMIMQyvnlL3/pMQkMoiq4bsGiETAbAjAzqr/ukmBhnz9/vnPuued6xjqdnaE7TIUxTizC3m8mTtkVcn760596a220AMCcZXWZIxOIN0OjkehR4QoqcFi/L1iwoDZNGZldAxj4e9/7nqcFqF+Clk+72GWgjPvvv98TaNpnuhwQA7bVAiKAr7kmXBkgW7knPMqlIBYaB2BqVN6VK1d6FnFAmYTttm984xveDAtDwQRY5hEYGN/YKuQ9mOXb3/62JwhM5xCYDkbBsKjOQzALQuTjjz92li9fXss4ihNVXNRD58orr6zdHWAWp2484NbvLF3YhlQGNjUX8CCM3nvvPc/ab9ogEBhY9L/5zW96gom2mDj4HzwsO2gXgsi0rVB/NAo0EP63E1n2gMev0PQ4vO/+7ne/+5UMjg0i5VN2F6BpQQ2GqLTMwjwmkzATjx071lP/UXNhEk1XZlMvPFXZeV+949Rgh4qOBd23/HrMApOhbaBmm7YGGJrtNgxs4NT9fxOnuWUHbtOb03RXJh0tAxsFgspsNwJrxowZnvDwPVFPwQHwGwKELcDLLrvMcwxS0LLRLqwRMBxg/ZcxsX727Nm/cmXd+ZZI272O7wdgoWlBZ0lm6KAFHgZkXx/jn8lACqa7LIC2wHIBQ5rp0wGDIQDUeYbf8StAA1CXZV2T48PAmh9mY+bXOjJjow3og6DQm210Z0L9+lWTUCbVbUUF3kfLQGDper+usYeAQUNCCOAUZM70lIkhEq0IsFpAdoAfgEwm+4X3l3nnAUjneyPFCoCmBxgH5mYrDrXXBAY+zA9jN+Q3ThrMhMUetdmkJQzGboEpAPh/x44dp5QJA8GYMJuuqXWWx/Kv6rk+6pGHEOF/vejTdGtGg2DHwBRs4EEDwOinWkxdoBoBuxkIp6AHHIIMIRPlhpzWDH5/pZNC7HEywFq9H0Bcj7IoYPrkqz+86QmHAGA2Z2YNxhwEQRkApmJ2DqZp/ICpFegMrwA+2R7yrPnUifJgzk8//dRZtWqV974ZuakeiABCAGPc5MmTvTW9+rjTpmDdES4ItWz6WwUEdercufNXmBy8LI3UeJkNBD1em4P2zQnwOvE/IuzHJe++++57Rbr2IA4grABQ6Xym3BGfLdQXqhpUy+uqlzkIdZBnKkvVahOn5jHviNf1vRfhFXBEIo2Z2Fxn6/eg0Q7VX0ONNdCENTx+Ajt37jxFuChuvWacNf1FF13kCYC6AqEUj8YMBNtVV1/zfqbIS62HQjbRcXFoDwSds8KCOT7CjnvNY9I+LG7J6/br12/Ij370o3uTI0eOHCDqW4Kzwjkl2AkJOljiXHMcDGsNmz8bt9X6IKznnu5VZxJ8pkprbmsF3zEHUH0Hc+p7ddVRvQFN19lMddLIM30Phg2q3qanoRllhrqPGq+qfyag/iwpVMioZT4TXczDQBMNeE6al3iqthFsv7YjSnhv3OvRw+ILahvqz9FU+AFZ0qVE0BeKfWkgrWdEJDS0MEol4lhhNawxaifUSAdkMpBlC2rgCptHA2EyEbDGv7oZaOhcAMpglq/LmUVntEz00QGg6j/vsJQI4tSrqE3jXCZQZjLdjSnLZGRzhjXL45NZusYfkOTT70F8/IYgUVz19b8uMyg/qLFouk4A9HmYsRiF9goqVLM99yET0K6oh+GYtA8L9JfPc+mkbKNsEkNTT1kGtKtLZasLlChR4vkBdUfV2TSsOqTr5yhHUysune3M3xoCrauuOTPl0z6pS8VVzQegD1jfol6bVnnahaqu9TRB264DgcHEp0YNmkA9UcvViUjDiFXwav1gIEJyzSu3wUtAERZ7thNZu/M+74ErGJJdY/gUKO6gcENg4+2ozKraRibQGAbW+XgeBt+jbI0M1LHQEMShPaBLFz0jQX/LFsxlc31trw+/SfuwfIcfgEwURz/77LOy5AMPPPCrO++88+eyHztaKhL6XgD9jLIeCa5poxBB/zc/w5ShuOubGeuC+t4398Prk9IqSIqKijyPO2ZwLRdGhumwsOseeCacaitQaz9CI7i2x4qujKI+/rpdqMBgYjuSbTV2ElRY4ErMfj2zNvWgfFx7n3766a8Y+MyljDoygdvcCaAO1JPy6rKlBIEtUvwkggxO+Rg+VVBkOwbi0t4sJ6r2qvij4o6Kn3sBVq9evXHOnDm/TW7YsOE9IfjBdIRaxKk4ECRCc+DWsqIaYxpKa6hcNd6JUcabpVlHm+t09uqZLWHY+spidmdWJoCGT3M3ATWXLTS1zoOP8rD4qwqtdWVfHaHDVqDad3DZRQBoeQga4hbqWzKqoQohA27eNyP78AzkYTtQt0LrGgO8zzYp75t9ANMTo4AAMCeEhqAxaN9SwRd2+AHsE+Puu3oScOvpgSYCUytRI6f56O8wGAMZn3dU7aCjC260xPfzv7leNAcxajD5mL1xjTWXALwHk+AijCDQdTKMySk+atVXBoLRli1b5mkdWhedWbXu6n1YH6iKjOBge9DcoiONACbwqP0m0xae4kPjIGjJ1GyoD8uYQYMG1Z5kZCF7QNvnlmB32LBhl4ka1TURR4+xUAt0oxr2GJjMtKYHnT78bhqgUJOJ9FMmV7UU1ZmDOtiLVyGgp9mSHxWY8tiie+mllzz/eFMVRjPAPZgZHdAtO2ZNvAxZepj2F1R6TiHitB4YWHGZOx7ZHMapDkQsJRSPOcTAQ33feuutWq1E22a2kff++te/enUyDXyUNWTIEC8EWb0pLTQMvsaT6NixY9cxY8ZMyHniiSdekhminwym0OZInTVa2/1wOjOimr/xxhueq6tpWGJQMrsyeFHHWevqgZc8ONQwm6mbqz4IDhxuWB9rf9K/rH0xgMFEBN2oXYH8lCfGHO8MAeL6g+o/noRE3BG1x6yuRkl146XuGqNvHtS5bds2DxeCydQEeLARMHtzOo8ZXYiqf9VVV3lMr+cWggdhh/pOZKKJh3U9GgdLE8WjSwe1Z8D4+CDQB+YYQ3MhSIqjz8ARRQC01rsBJV+CQ4BEMI9JDh06tA9+AOwN2ojA+FDjx9jDAKY7rQkqMJnBYBhUWQY/MyUHinL4p7nfjiAh1h9GJSSYwzl0dsQNFqFBVJ8aEHWAIFSmTp3qxQcEvQkRHCw5iLTD0Uc1B12WUB5MR1AQh40ifCiPMlhqMHM3tP1KHXgfWwOMisAwoxLBgyDB5kA9CVnWXQaYn0NEOKOQgKVgkBThyvQVQsrO/uEAXpd+aysTfx/PD8Cq/40HzMqs22FKwGR+ZUydNWBmPcUXQBDcdNNN3uyL2m+e8MMgJ/IN4cCMqgwEE5pHZZvMP378eI/BsQEErfXMsOAj8IcDOX7961/XMppuMyEAOJuQ9zTeHzzq+18TcELJZExTxySi+cDz29/+tnb7UPEgFGgzeBBUqgEgBM1ZTj85Peiuu+7ylkx6Z4CFSJBOrly5cp1I6L6iKrZvyC3TwqkQ3D7S79kMSmYxZmxlXGUI1uq/+MUvvP85zccMAeYTRm4oLgBmheFgEgSM1ikIMBgz7re+9S0PD6o2M6+5l4+A0Zm+vu0ydS82l2OmJyF+Dggjynr44Yc9PKYHn4mnLkCosbTicJSZM2d6SyaWIzYQKByIkHVl+XVYtMcvcqTTywYPHjy0pKSkZxQ/gNZsA0D9Zj+cdazpC5Htg4X8iiuu8FRxXdPRF1jocbyBaWBMk7G0neaj1nI9khxG40APmJ90U5MwQdehzLyo3xp2bMYNmPj0fzUIan6MkPgHcGgJWk1QLVeth98505AlAVoAAjCTL0ewXTA+W5Ew/c9//nPvFCCEnF5YYuYPA63VBiBCPyVLvjUPPvjgfyRF/VotEjqSH0BjQUvVOhj0rK8x6mXr1qnWcT6xzjMDK0BI0hgYaAIwMSfhYGhkWYGg0ag+Jb7e0APzMjuyNuYhdh4mbGh9TFkwGYY4BAdLAnYAeDDaMcPqoR/qs6A3ECE49DgytvqwYajQMkHbRX3ZfeAUIOwf2Er0QFP1YFTtg76EyRGSvIszEloNyxm1rcSJ/2itYPgBHBL6rklKR7px/QDimhBamgmixg9+0hN3v/Od73i/Z6uGqmoM4zLAdYYMlg+DcSMORj8s5qzReWAwlgHk4R2s7pSjuwTMKrxTk0WgiNoSAIQJzIzwQDNha1EvB9HgId4BH4wMboQBghC8aphUoWICNCY/AgWNgfU7AovlAbspLAloI995l/JoD33MJ4JSHY/smj8+qB9AUggxXTr3LAyBUWfixvTKa4p8CuZ2mfk9G4D5GPy6vx4Vf13+62oIU0HAg+qsW3H6DqCqJOXorB9GNTW3FXUpwUyLUEFlN48ACzozpY1IQ5g/m/P5eI+8CA4e8GDYM2MndFlo+h+Ys35j0V7Lai4ttKlxqx+ALDOLRKuanhA1oEykeSdR3dromj5bUKuw7i9HcedVVa+++PH68DPYgyfRZIsbALc65ITBr/U116FhQd1067tg0rR+a+ShKbDArwFZprW8of5QJgN/pgsmFV8mZjZdlVUTidL3Snud2YOn/ahmZJaveU8X2qs2Eha/RmiGvVxU8atBOGwwkNJd6l4py8kDCSkg7TNwCutgWAEQJyxRy4gak63qazaqbl1QXyx+NmAaIcNCfUyWTV6dfeP2fZRZ6HShvakRhYXWSnvlde/wGL6j/iPJol4PHjWm2a9M7QwWRYPQu+2igsZ0R8EN6CwWFXTLMAp+Bg/4ow7iuH1vXuXVHPjjxNMDcWhPnrhjr7lo72sNaen3dHL58uWrxJI7gGVAJq+1hiqie7BR4/njnicAqGocdgszKEWjqJE6i0Vpu7mWj9r2OPhVc4qKn3xxznJo6bTXeIWWRHt/+9EV4+5B2X3ZlCPrgB1i+R02aNCgXrKWTehL2TyAuY8fpSOCZ8qHeXQWqu9gjvqA93V7KyxuQAkQhQEaA7/uY8fBb+4lR2l/FAYEzgTaowG0RNpLnpTY/lbff//997o7duxYL1svHDsT2RQZpQPi5FMIKzktnD7QnLRvSqv7aQr4ARzdvn37Otf3A7B+lBYstCLwBWjSvfTSS6/s1q0bx7206nsBLFhoLSDMn+jUqVP38ePHX5HYsmXLXrFktuc8gLACQNdhejpulHWgRpeF3ctV/HqiblRDUNRoMq0vVmDWglENQexj0wdR2q4HbkY1RKnjUKajxLPFT/tbGu0VWiPtFffhw4erZRVwOCk7AF39651Srg2psmDhjAcR+Km2bdvmdhVIijQ4KRLEMr4FC60I2AkQQZB2Fy9e/M7u3bv3izpjTeoWLLQCwAtwz549B4T3V7izZ8/+982bN28sKChI2RWABQtnPogdIFVaWvrpQw899Gt33759myoqKo7avVELFloNpMX4eaS8vPwzV6yQOVEuBbVgwULLBdH2WfIn3WnTpl1fVFTUg8MBomwDmm6kLRniaEBx2x/VlbSx+j4qfqAl0j5Y39ZGe/wAunTp0mvixInXJ7Zv335QjAIFogXkhi1Ij4girLChO/AyVMJ72Ic1D7AI0yDysBeqN+NEwW8emxUGv+Ki7XFiusGtEWFh204ZXkin0CCs8NZwWj2GKwr+5qY9/c6hLLq3HRZ/a6S93ux09OjRaln6H2PWT3MMk1QkRZSQEwE0GjAKxInnVoh7x3sc/HHafjrgj3qwZGPgN08Aiorf0j48fu4FYNmPAEmcOHGiRpgfH6A0AiCsV5GeTR9VjdLzBKJGVYW9Ez4Ieg1VVG8uPaAzCmhMd5yQ0rj443hxWtq3PNr7ml8KL0ahfTq5YMGCN0eMGDGyb9++RSqNw1QE0NjwKC6NWqmoMeV62mzUY6EUf/C3bHArxIkpV/xRB0GceHrzktIo+LUcS/ump732e9i+95dO7s6dO/ds3LhxTc7x48dLR44ceV5JSUlvPALDVkbvBdCKhXkAPU8AiBPTHQU/j3k2fJRZSA+VMM/Kz7btfMY9TyBuPH/UsxyAxqB91PMEGov2UQSAQnPSXo9jC0t7oH379qkPP/xw9cMPP/x/uCGkVIRARXP6ATS3D0JYI46FMwtaE+19IZAW7en4VgFmfKz/4a8nsWDBQosF0SByOnbsmIsfwLeLiopKEmEXcRYsWGhx4NsOEt27d+85ceLEbyfKysqOijUwX/ZTk2GtwWqIwRIc52RX3cePE9MddStJLcFhQdetejNvlLaTJ05M+ekQz29p3/JoDwjNaiRvZbK4uLid74yRsi7BFiyc+QCvi/BJFgoQC1CTsmeBWbDQasDXGFKiPdW4r7zyyqt79uzZzXkA1gxgwcKZD/D6jh07dgvvz3cfeeSR/5TdgM/kd6sFWLDQCkAEQJrzAB5++OH/6x4+fHinqAKVrdkPwELzgaV904L6AcDz5eXlO9127drlifEvlu4fd+lwOiw97PInGljat1jIKSgoaONOnTr1FtkJ6BPFAKBZonrSxYkpj5LHBDPuIUo5Zp4o7Tffbwz8YaGx8Fvatzzay/ZfokePHn2vuuqqmxN79+49Jvuw+aIJJAgJDBtbzD6of714qNBE7Ti9XTdsTLniN++ID4Nfcekd7WH90YMx3fpbGPzmHfFx4/nDhoVqPD/445wnwJHyzUV76K5+CJb22YPfVs4Araw9D0CkwskcjYrJEsyOi7qTGEeaK/44u5hxZxMgbkx3FDhd+r658Vvah8fPvQC5ubks/52EzN4yiVfjD+DVKUxBpjdZ1MaoJIvizaXeZHHvaGcWierNFdWbDNCY7ji3w2hMeVT8jeFJaGkfHigj7s1AUWjve3CmfA0wlXzhhRf+a9SoUZf069evhx6PlG0lGiOm2ywvTEeYceD6xFmLRVFjwdlYbQ/+lg1+rXOc8wS0rCh9D1jax+97/S0M/qi0Bw/HqG3atKls5cqVy3P279+/5dxzzx09ePDg3mgC2RamFdZ4/ihEADSu2SwzLP4o8fya37yjPSzEjek2Y9qj4I/b98HzBLIFfZd2R43nByztm4f28n563bp1q++///57XFGD9shzwokBUTrAQuOA7fvwcKb0WdR2iNBIi+A9Iba/Pa5IkYKwxj8LFiy0bBDNJQnvu9dee+0PSkpK+rE3aGOCLFg480E0ALd79+59v/a1r30/cejQoUph/KQIADesMxAqCOuQOCfLNtcd8fp+a7wjXvGfDucJNAftFVoj7bXfuQZA/q9yO3TokC+F5Ni1pAULrQMwAnIFQMeOHfNckcDbRCJU+neFWbBg4QyHxJdwqKKiYrP7zDPP/EdZWdmbBQUF0W44sGDBQosBNP22bdtW79q1a+lzzz13ryvrkD+LAJgra5kjca45smDBwukPvv3hyN69e1988803n3XvuOOOyk6dOq0T5t+TtoYACxbOaOBaMOH1cvl3w2OPPVblTfnt2rWrkI8K7gd0QoLpjhklb6b/o5QRF38caI6Q1rjlNAZu80acOPibmvaN1fdRy2ou2mP9FwHAbt9JWQZ4vE4kQfrdd9/d0bNnz2ViFewrL7UVRSAhLya5NNTfIvJuDmbbRbd8jEAOz3nA/dKz4BSE/tVJXjr5g0sM3w20Nt08IlqPnCZdvrsa+GFu3/lhwOR3zSvGAC3DL99Vt00T/C0gqugGQ0P9UMv0l0WlXfynqYOW7R8Jnfa1JlfdMhVoNul4XZFO3qD/u/StVz77srqlBNDnfpCQl590+sZM9+M2vL4jPRiUwjtEfSlt1GXXrJ/mJ532qT+YXvqptCPd3O5rYtonpN2JpqS9ESTkjT3qFhwbzU172u4r7HXSnrr7fcP/J/kkBPjw4cNLV6xYsd3D7+dxH3rooXNuvPHGK8UYWCQIOshvY+UZJk87XqAzhGj0Wo1PdHo8H3OiVCCN9iBITyBd6Bh+lo98bbPfGfgcsP/I+1667w+d9juk0hhUpOfpLOMP5kq/4QlpDD2SZ9xvd1LKOWGkkz9Xfa3lvRr5fgJcvhWUuiUZiP79dl66X3fORvDSdc9WgBCqE35f0G/59IGBv9ov3/EHBW3LMYJWGJEn/Pp4PIXvBbj94I4q+azyy0dKtzG5BtzyVPvpOdSP9wRP2q8Pdav2BxjOneB3/b4nHYlR4+PnDoh8absXDs6n37c10IZ+I93vJ2+gS1nUr8bHT798hfa85g/afyrtpW654NBYBPnMSPv0PwKWMtLeZxTvjHz6rz7a+2ODsmrz10V7+o5T9uuivd/3Of9s2vvjHu1+neRfJf/vE97e9fTTT7++e/fuv99zzz0pMvN4kupnP/tZ/pAhQxIHDhzIFbvApBkzZtwpnxcxgWzbtm3PggULXhTr4Vakprw37PLLL7+qQ4cOBVSitLS0bMmSJS+KQXEn9wsMHDhw1JQpU2a1b9+ezkps3rx528KFC1/ct2/fbhk0ieHDh180ceLEGSJwEF+J9evXb5H0lwT3PvwSLrjggvGSPkXSk9Bl7dq1ny5atOiVY8eOHZT8ueeff/6Eyy677FKRjhCS9LXLli1bcPTo0cMiLfPGjRs3ZcyYMWNFuuaINE2sXr161TvvvPP6cQGOQrroooumXXjhhaMlP6HQCdGC3l2+fPki6aBKqXPbiy++eJakj6SuzAaS9ra8skSkc5UsmdpL264YOXLkMKlrQopEi1q8Zs2at7luXfqkk9T96sGDBw9kgMp2y0mp2yKp4rtS1xrRtLpJ/msGDBjQjwEkErlGDDILPvnkk/fROrp161YsfX9d//79e3JcG85a0vZXN2zYsJp00dZ6kt6nT59i+m7//v3HJP+8LVu2fMIg79WrV9+pU6d+vXv37l2gjfT5YUl/SWjE4a+OpJ8j6dcWFxd3JL28vPwAtBUab2ZQSr0GC22/1rVr10IGPLR//fXXX9y5c6dH+0GDBg2fOXPmldIOj/Zbt24tk/q9yBlz0F7afd7kyZOvKCwsbKO0F/wvcvo0/Tl06NCLJk2a5NGe/NIuaD9X2rEX2o8aNWq89M9k0UpyTdpLPx1E8AtdL5kwYcJlnG2PTJH0dUuXLp1v0H6SvDNeaS90WS0z3gJoL/RuM3bs2GmjBQzavyf0XZiJ9szGMm7elvSMtBfapiV9sYyv5ZJcLX3SUep2lfDHYGgL7d96661FH330kUd7GRtdJf/Vwh/9lfaLFy9e8PHHH3+AoCsSENpcLzTISHtu9IH2ffv2LabvDh48eEzS50sfr4X2kt5n+vTp1/Xo0aML+YX2Hwn+/y+vLpHmVQjuk3/5y1+qYX5Pnjh1gBAoKQRrIx3q6VZSWFoKOyEd4Ik5YdSkIMmF+fgune9pCFHT6ShmGe4szyZdrJi5JSUlyWzSfTfnamFOCJSSTnXlyRVGqNUbuR+hvnQRbNXCmNWcqJpNuvRXngzgnEzp0o85Us9cM10kclXnzp1rNJ1ZjHsbskmHNsJ8VVJ3T5URIenGSZf658jgz5PBmjjTaZ/N2GiptNe2Sb4Tq1atqnYsWLBgwYT/BvK8pkWPeK5hAAAAAElFTkSuQmCC"
+                  />
+                </defs>
+              </svg>
+            </td>
+            <td>
+              <div class="company-details">
+                <div class="company-name">
+                  Jeweal Prosoft Co., Ltd. (Head Office)
+                </div>
+
+                <div class="company-details-main-box">
+                  <span class="company-details-item">
+                    <div class="company-address">
+                      <div class="address-img">
+                        <svg
+                          width="15"
+                          height="15"
+                          viewBox="0 0 10 10"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M8.33335 4.16667C8.33335 6.24708 6.02544 8.41375 5.25044 9.08292C5.17824 9.1372 5.09035 9.16656 5.00002 9.16656C4.90969 9.16656 4.8218 9.1372 4.7496 9.08292C3.9746 8.41375 1.66669 6.24708 1.66669 4.16667C1.66669 3.28261 2.01788 2.43476 2.643 1.80964C3.26812 1.18452 4.11597 0.833332 5.00002 0.833332C5.88407 0.833332 6.73192 1.18452 7.35704 1.80964C7.98216 2.43476 8.33335 3.28261 8.33335 4.16667Z"
+                            stroke="#706F6F"
+                            stroke-width="0.75"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                          <path
+                            d="M5 5.41667C5.69036 5.41667 6.25 4.85702 6.25 4.16667C6.25 3.47631 5.69036 2.91667 5 2.91667C4.30964 2.91667 3.75 3.47631 3.75 4.16667C3.75 4.85702 4.30964 5.41667 5 5.41667Z"
+                            stroke="#706F6F"
+                            stroke-width="0.75"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                        </svg>
+                      </div>
+
+                      <div>
+                        11/12 Charoen Krung 30, Bang Rak <br />
+                        Bangkok 10500, Thailand
+                      </div>
+                    </div>
+                  </span>
+
+                  <div class="phone-email">
+                    <span class="company-details-item phone-email-item">
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 10 10"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <g clip-path="url(#clip0_21978_5630)">
+                          <path
+                            d="M5.76331 6.90334C5.84937 6.94286 5.94631 6.95188 6.03818 6.92894C6.13006 6.90599 6.21137 6.85243 6.26873 6.77709L6.41665 6.58334C6.49427 6.47984 6.59492 6.39584 6.71064 6.33798C6.82635 6.28012 6.95394 6.25 7.08331 6.25H8.33331C8.55433 6.25 8.76629 6.3378 8.92257 6.49408C9.07885 6.65036 9.16665 6.86232 9.16665 7.08334V8.33334C9.16665 8.55435 9.07885 8.76631 8.92257 8.92259C8.76629 9.07887 8.55433 9.16667 8.33331 9.16667C6.34419 9.16667 4.43653 8.37649 3.03001 6.96997C1.62349 5.56345 0.833313 3.65579 0.833313 1.66667C0.833313 1.44566 0.92111 1.23369 1.07739 1.07741C1.23367 0.921133 1.44563 0.833336 1.66665 0.833336H2.91665C3.13766 0.833336 3.34962 0.921133 3.5059 1.07741C3.66218 1.23369 3.74998 1.44566 3.74998 1.66667V2.91667C3.74998 3.04604 3.71986 3.17363 3.662 3.28935C3.60415 3.40506 3.52014 3.50571 3.41665 3.58334L3.22165 3.72959C3.14515 3.78799 3.09124 3.87108 3.06906 3.96473C3.04688 4.05838 3.05781 4.15683 3.09998 4.24334C3.66943 5.39995 4.60599 6.33533 5.76331 6.90334Z"
+                            stroke="#706F6F"
+                            stroke-width="0.75"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                        </g>
+                        <defs>
+                          <clipPath id="clip0_21978_5630">
+                            <rect width="10" height="10" fill="white" />
+                          </clipPath>
+                        </defs>
+                      </svg>
+
+                      +66 12 3456 7899
+                    </span>
+                    <span class="company-details-item phone-email-item">
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 10 10"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M9.16665 2.91666L5.4204 5.30291C5.29327 5.37675 5.14887 5.41565 5.00185 5.41565C4.85484 5.41565 4.71044 5.37675 4.58331 5.30291L0.833313 2.91666"
+                          stroke="#706F6F"
+                          stroke-width="0.75"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                        <path
+                          d="M8.33331 1.66666H1.66665C1.20641 1.66666 0.833313 2.03976 0.833313 2.5V7.5C0.833313 7.96023 1.20641 8.33333 1.66665 8.33333H8.33331C8.79355 8.33333 9.16665 7.96023 9.16665 7.5V2.5C9.16665 2.03976 8.79355 1.66666 8.33331 1.66666Z"
+                          stroke="#706F6F"
+                          stroke-width="0.75"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+
+                      jeweal@gmail.com
+                    </span>
+                  </div>
+
+                  <div class="company-details-item">Tax ID: 1000x111110</div>
+                </div>
+              </div>
+            </td>
+            <td class="quotation-title-cell">
+              <div class="quotation-title">Quotation</div>
+              <div style="padding-top: 8px">
+                <div id="best-quote-no" data-value="QT-005"></div>
+                <svg id="barcode-quote" class="barcode-image"></svg>
+              </div>
+
+              <!-- <div class="barcode-placeholder"></div> -->
+            </td>
+          </tr>
+        </table>
+
+        <hr style="background-color: #ededed" />
+
+        <!-- Details Section - Table based -->
+        <table class="details-table">
+          <tr>
+            <td class="customer-section">
+              <div class="customer-section-inner">
+                <div class="customer-title">Customer</div>
+                <div class="company-details-bottom">
+                  <div class="company-name-botttom">
+                    Jeweal Prosoft Co., Ltd. (Head Office)
+                  </div>
+
+                  <div class="company-details-item">Tax ID: 1000x111110</div>
+                  <span class="company-details-item">
+                    <div class="company-address">
+                      <div class="address-img">
+                        <svg
+                          width="15"
+                          height="15"
+                          viewBox="0 0 10 10"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <g clip-path="url(#clip0_21978_5652)">
+                            <path
+                              d="M8.33335 4.16666C8.33335 6.24708 6.02544 8.41374 5.25044 9.08291C5.17824 9.1372 5.09035 9.16656 5.00002 9.16656C4.90969 9.16656 4.8218 9.1372 4.7496 9.08291C3.9746 8.41374 1.66669 6.24708 1.66669 4.16666C1.66669 3.28261 2.01788 2.43476 2.643 1.80964C3.26812 1.18452 4.11597 0.833328 5.00002 0.833328C5.88408 0.833328 6.73192 1.18452 7.35704 1.80964C7.98216 2.43476 8.33335 3.28261 8.33335 4.16666Z"
+                              stroke="#706F6F"
+                              stroke-width="0.75"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            />
+                            <path
+                              d="M5 5.41667C5.69036 5.41667 6.25 4.85703 6.25 4.16667C6.25 3.47632 5.69036 2.91667 5 2.91667C4.30964 2.91667 3.75 3.47632 3.75 4.16667C3.75 4.85703 4.30964 5.41667 5 5.41667Z"
+                              stroke="#706F6F"
+                              stroke-width="0.75"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            />
+                          </g>
+                          <defs>
+                            <clipPath id="clip0_21978_5652">
+                              <rect width="10" height="10" fill="white" />
+                            </clipPath>
+                          </defs>
+                        </svg>
+                      </div>
+
+                      <div>
+                        1013 Geylang East Avenue 3, Southeast, 389728 ,
+                        Singapore
+                      </div>
+                    </div>
+                  </span>
+
+                  <span class="bottom-contact-person">
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 10 10"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <g clip-path="url(#clip0_21978_5657)">
+                        <path
+                          fill-rule="evenodd"
+                          clip-rule="evenodd"
+                          d="M4.99998 1.25001C4.30962 1.25001 3.74998 1.80965 3.74998 2.50001C3.74998 3.19036 4.30962 3.75001 4.99998 3.75001C5.69033 3.75001 6.24998 3.19036 6.24998 2.50001C6.24998 1.80965 5.69033 1.25001 4.99998 1.25001ZM2.91665 2.50001C2.91665 1.34941 3.84939 0.416672 4.99998 0.416672C6.15057 0.416672 7.08331 1.34941 7.08331 2.50001C7.08331 3.6506 6.15057 4.58334 4.99998 4.58334C3.84939 4.58334 2.91665 3.6506 2.91665 2.50001ZM2.40766 5.89583C3.2391 5.52312 4.24331 5.41667 4.99998 5.41667C5.75665 5.41667 6.76086 5.52312 7.59229 5.89583C8.43871 6.27526 9.16665 6.96752 9.16665 8.12501V8.54167C9.16665 9.10608 8.71031 9.58334 8.13261 9.58334H1.86735C1.28964 9.58334 0.833313 9.10608 0.833313 8.54167V8.12501C0.833313 6.96752 1.56125 6.27526 2.40766 5.89583ZM2.74854 6.65626C2.08454 6.95392 1.66665 7.40749 1.66665 8.12501V8.54167C1.66665 8.6592 1.76313 8.75001 1.86735 8.75001H8.13261C8.23683 8.75001 8.33331 8.6592 8.33331 8.54167V8.12501C8.33331 7.40749 7.91542 6.95392 7.25141 6.65626C6.57243 6.35189 5.70165 6.25001 4.99998 6.25001C4.29831 6.25001 3.42753 6.35189 2.74854 6.65626Z"
+                          fill="#706F6F"
+                        />
+                      </g>
+                      <defs>
+                        <clipPath id="clip0_21978_5657">
+                          <rect width="10" height="10" fill="white" />
+                        </clipPath>
+                      </defs>
+                    </svg>
+
+                    Mrs. Jah Jewelry
+                  </span>
+                  <div class="phone-email">
+                    <span class="company-details-item bottom-contact-person">
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 10 10"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <g clip-path="url(#clip0_21978_5662)">
+                          <path
+                            d="M5.76331 6.90333C5.84937 6.94285 5.94631 6.95188 6.03818 6.92893C6.13006 6.90598 6.21137 6.85242 6.26873 6.77708L6.41665 6.58333C6.49427 6.47983 6.59492 6.39583 6.71064 6.33797C6.82635 6.28012 6.95394 6.25 7.08331 6.25H8.33331C8.55433 6.25 8.76629 6.33779 8.92257 6.49407C9.07885 6.65035 9.16665 6.86231 9.16665 7.08333V8.33333C9.16665 8.55434 9.07885 8.7663 8.92257 8.92258C8.76629 9.07886 8.55433 9.16666 8.33331 9.16666C6.34419 9.16666 4.43654 8.37649 3.03001 6.96996C1.62349 5.56344 0.833313 3.65579 0.833313 1.66666C0.833313 1.44565 0.92111 1.23369 1.07739 1.07741C1.23367 0.921126 1.44563 0.833328 1.66665 0.833328H2.91665C3.13766 0.833328 3.34962 0.921126 3.5059 1.07741C3.66218 1.23369 3.74998 1.44565 3.74998 1.66666V2.91666C3.74998 3.04603 3.71986 3.17363 3.662 3.28934C3.60415 3.40505 3.52014 3.50571 3.41665 3.58333L3.22165 3.72958C3.14515 3.78799 3.09124 3.87107 3.06906 3.96472C3.04688 4.05838 3.05781 4.15682 3.09998 4.24333C3.66943 5.39994 4.60599 6.33533 5.76331 6.90333Z"
+                            stroke="#706F6F"
+                            stroke-width="0.75"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                        </g>
+                        <defs>
+                          <clipPath id="clip0_21978_5662">
+                            <rect width="10" height="10" fill="white" />
+                          </clipPath>
+                        </defs>
+                      </svg>
+
+                      +66 12 3456 7899
+                    </span>
+                    <span class="company-details-item bottom-contact-person">
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 10 10"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M9.16665 2.91667L5.4204 5.30292C5.29327 5.37676 5.14887 5.41565 5.00186 5.41565C4.85484 5.41565 4.71044 5.37676 4.58331 5.30292L0.833313 2.91667"
+                          stroke="#706F6F"
+                          stroke-width="0.75"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                        <path
+                          d="M8.33331 1.66667H1.66665C1.20641 1.66667 0.833313 2.03977 0.833313 2.50001V7.5C0.833313 7.96024 1.20641 8.33334 1.66665 8.33334H8.33331C8.79355 8.33334 9.16665 7.96024 9.16665 7.5V2.50001C9.16665 2.03977 8.79355 1.66667 8.33331 1.66667Z"
+                          stroke="#706F6F"
+                          stroke-width="0.75"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+
+                      jeweal@gmail.com
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td class="quotation-details-section">
+              <table class="quotation-details-table">
+                <tr>
+                  <td>Quote No:</td>
+                  <td>QT2602001</td>
+                </tr>
+                <tr>
+                  <td>Date:</td>
+                  <td>06/09/2024</td>
+                </tr>
+                <tr>
+                  <td>Due Date:</td>
+                  <td>12/09/2026</td>
+                </tr>
+
+                <tr>
+                  <td>Ref No:</td>
+                  <td>QT20211100001</td>
+                </tr>
+                <tr>
+                  <td>Currency/Exchange rate</td>
+                  <td>USD/31.25</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+
+        <div style="min-height: 450px">
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Stone</th>
+                <th>Shape</th>
+                <th>Size</th>
+                <th>Color</th>
+                <th>Cutting</th>
+                <th>Clarity/Qual</th>
+                <th>Pcs</th>
+                <th>Weight(cts)</th>
+                <th>Price / Unit</th>
+
+                <th>Discount(%)</th>
+                <th style="width: 84px; text-align: right">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Item 1 -->
+              <tr>
+                <td>1</td>
+                <td>Diamond</td>
+                <td>Round</td>
+                <td>5.54 MM</td>
+                <td>White</td>
+                <td>Normal</td>
+
+                <td>VS2</td>
+                <td>1</td>
+                <td>0.500</td>
+                <td>50,000.00 / Cts</td>
+                <td>10%</td>
+                <td>25,000.00 USD</td>
+              </tr>
+              <tr class="remark-row">
+                <td></td>
+                <td colspan="10">
+                  <span class="remark-label">Remark:</span>
+                  <span class="remark-value">Stock</span>
+                </td>
+                <td></td>
+              </tr>
+
+              <!-- Item 2 -->
+              <tr>
+                <td>2</td>
+                <td>Diamond</td>
+                <td>Emerald</td>
+                <td>4.4 MM</td>
+                <td>Yellow</td>
+                <td>Full</td>
+
+                <td>VS1</td>
+                <td>1</td>
+                <td>0.500</td>
+                <td>50,000.00 / Cts</td>
+                <td>10%</td>
+                <td>25,000.00 USD</td>
+              </tr>
+              <tr class="remark-row">
+                <td></td>
+                <td colspan="10">
+                  <span class="remark-label">Remark:</span>
+                  <span class="remark-value">Stock</span>
+                </td>
+                <td></td>
+              </tr>
+
+              <!-- Item 3 -->
+              <tr>
+                <td>3</td>
+                <td>Diamond</td>
+                <td>Round</td>
+                <td>4 MM</td>
+                <td>White</td>
+                <td>Normal</td>
+
+                <td>VS2</td>
+                <td>1</td>
+                <td>0.500</td>
+                <td>50,000.00 / Cts</td>
+                <td>10%</td>
+                <td>25,000.00 USD</td>
+              </tr>
+              <tr class="remark-row">
+                <td></td>
+                <td colspan="10">
+                  <span class="remark-label">Remark:</span>
+                  <span class="remark-value">Stock</span>
+                </td>
+                <td></td>
+              </tr>
+
+              <!-- Item 4 -->
+              <tr>
+                <td>4</td>
+                <td>Diamond</td>
+                <td>Round</td>
+                <td>4 MM</td>
+                <td>White</td>
+                <td>Normal</td>
+
+                <td>VS2</td>
+                <td>1</td>
+                <td>0.500</td>
+                <td>50,000.00 / Cts</td>
+                <td>10%</td>
+                <td>25,000.00 USD</td>
+              </tr>
+              <tr class="remark-row">
+                <td></td>
+                <td colspan="10">
+                  <span class="remark-label">Remark:</span>
+                  <span class="remark-value">Stock</span>
+                </td>
+                <td></td>
+              </tr>
+
+              <tr>
+                <td>5</td>
+                <td>Diamond</td>
+                <td>Round</td>
+                <td>4 MM</td>
+                <td>White</td>
+                <td>Normal</td>
+
+                <td>VS2</td>
+                <td>1</td>
+                <td>0.500</td>
+                <td>50,000.00 / Cts</td>
+                <td>10%</td>
+                <td>25,000.00 USD</td>
+              </tr>
+              <tr class="remark-row">
+                <td></td>
+                <td colspan="10">
+                  <span class="remark-label">Remark:</span>
+                  <span class="remark-value">Stock</span>
+                </td>
+                <td></td>
+              </tr>
+
+              <tr>
+                <td>6</td>
+                <td>Diamond</td>
+                <td>Round</td>
+                <td>4 MM</td>
+                <td>White</td>
+                <td>Normal</td>
+
+                <td>VS2</td>
+                <td>1</td>
+                <td>0.500</td>
+                <td>50,000.00 / Cts</td>
+                <td>10%</td>
+                <td>25,000.00 USD</td>
+              </tr>
+              <tr class="remark-row">
+                <td></td>
+                <td colspan="10">
+                  <span class="remark-label">Remark:</span>
+                  <span class="remark-value">Stock</span>
+                </td>
+                <td></td>
+              </tr>
+
+              <tr>
+                <td>7</td>
+                <td>Diamond</td>
+                <td>Round</td>
+                <td>4 MM</td>
+                <td>White</td>
+                <td>Normal</td>
+
+                <td>VS2</td>
+                <td>1</td>
+                <td>0.500</td>
+                <td>50,000.00 / Cts</td>
+                <td>10%</td>
+                <td>25,000.00 USD</td>
+              </tr>
+              <tr class="remark-row">
+                <td></td>
+                <td colspan="10">
+                  <span class="remark-label">Remark:</span>
+                  <span class="remark-value">Stock</span>
+                </td>
+                <td></td>
+              </tr>
+
+              <tr>
+                <td>8</td>
+                <td>Diamond</td>
+                <td>Round</td>
+                <td>4 MM</td>
+                <td>White</td>
+                <td>Normal</td>
+
+                <td>VS2</td>
+                <td>1</td>
+                <td>0.500</td>
+                <td>50,000.00 / Cts</td>
+                <td>10%</td>
+                <td>25,000.00 USD</td>
+              </tr>
+              <tr class="remark-row">
+                <td></td>
+                <td colspan="10">
+                  <span class="remark-label">Remark:</span>
+                  <span class="remark-value">Stock</span>
+                </td>
+                <td></td>
+              </tr>
+
+              <tr>
+                <td>9</td>
+                <td>Diamond</td>
+                <td>Round</td>
+                <td>4 MM</td>
+                <td>White</td>
+                <td>Normal</td>
+
+                <td>VS2</td>
+                <td>1</td>
+                <td>0.500</td>
+                <td>50,000.00 / Cts</td>
+                <td>10%</td>
+                <td>25,000.00 USD</td>
+              </tr>
+              <tr class="remark-row">
+                <td></td>
+                <td colspan="10">
+                  <span class="remark-label">Remark:</span>
+                  <span class="remark-value">Stock</span>
+                </td>
+                <td></td>
+              </tr>
+
+              <tr>
+                <td>10</td>
+                <td>Diamond</td>
+                <td>Round</td>
+                <td>4 MM</td>
+                <td>White</td>
+                <td>Normal</td>
+
+                <td>VS2</td>
+                <td>1</td>
+                <td>0.500</td>
+                <td>50,000.00 / Cts</td>
+                <td>10%</td>
+                <td>25,000.00 USD</td>
+              </tr>
+              <tr class="remark-row">
+                <td></td>
+                <td colspan="10">
+                  <span class="remark-label">Remark:</span>
+                  <span class="remark-value">Stock</span>
+                </td>
+                <td></td>
+              </tr>
+            </tbody>
+            <!-- <tfoot>
+            <tr>
+             <th style="width: 31px; text-align: left">
+              <span class="total-text">Total</span>
+            </th>
+            <th style=""></th>
+            <th style=""></th>
+            <th style=""></th>
+            <th style=""></th>
+            <th style=""></th>
+            <th style=""></th>
+            <th style="text-align: left">10</th>
+            <th style="text-align: right">5</th>
+            <th style=""></th>
+            <th  style=""></th>
+            <th style="text-align: right">
+              <span class="total-amount">250,000.00 USD</span>
+            </th>
+            </tr>
+          </tfoot> -->
+          </table>
+        </div>
+
+        <!-- Items Table -->
+
+        <table class="subtotal-above">
+          <tr>
+            <td style="width: 41px; text-align: left">
+              <span class="total-text">Total</span>
+            </td>
+            <td style="width: 40px"></td>
+            <td style="width: 40px"></td>
+            <td style="width: 40px"></td>
+            <td style="width: 40px"></td>
+            <td style="width: 133px"></td>
+            <td style="width: 76px"></td>
+            <td style="width: 40px; text-align: left">10</td>
+            <td style="width: 69px; text-align: right">5</td>
+            <td style="width: 117px"></td>
+            <td style="width: 84px"></td>
+            <td style="width: 84px; text-align: right">
+              <span class="total-amount">250,000.00 USD</span>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Summary Section - Table based -->
+        <table class="summary-container-table">
+          <tr>
+            <td>
+              <!-- <div class="subtotal-above">
+              <span class="total-text">Total</span>
+              <span class="total-amount">75,000.00</span>
+            </div> -->
+              <div class="summary-wrapper">
+                <div style="display: flex; flex-direction: column; gap: 8px">
+                  <div class="note-section">
+                    <div class="note-title">Note</div>
+                    <!-- <div class="note-content">
+                  Additional notes or special instructions can be added here.
+                </div> -->
+                  </div>
+                  <div>
+                    <table class="notes-terms-table">
+                      <tr>
+                        <td>
+                          <div class="terms-title">Term and Conditions :</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="summary-table">
+                  <div class="summary-row-head">
+                    <div class="summary-row">
+                      <span> Discount</span>
+                      <span>5,000.00 USD</span>
+                    </div>
+                    <div class="summary-row-bold">
+                      <span>Amount</span>
+                      <span>245,000.00 USD</span>
+                    </div>
+                    <div class="summary-row">
+                      <span> Vat 7%</span>
+                      <span>17,150.00 USD</span>
+                    </div>
+                    <div class="summary-row-bold">
+                      <span> Total Amount</span>
+                      <span>262,750.00 USD</span>
+                    </div>
+                    <div class="summary-row">
+                      <span> Other Charges</span>
+                      <span> 0.00 USD</span>
+                    </div>
+                  </div>
+                  <div class="total-row">
+                    <span> Grand Total</span>
+                    <span> 262,7500.00 USD</span>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <!-- Header Section - Table based -->
+
+      <!-- Notes and Terms Section - Table based -->
+
+      <!-- Signatures Section - Table based -->
+      <div class="footer-main">
+        <table class="signatures-table">
+          <tr>
+            <td>
+              <div class="signature-image"></div>
+              <div class="signature-line">Prepare By</div>
+            </td>
+            <td>
+              <div class="signature-image"></div>
+              <div class="signature-line shift-right">Approve By</div>
+            </td>
+            <td>
+              <div class="signature-image"></div>
+              <div class="signature-line shift-receive">Receive By</div>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Footer - Table based -->
+        <!-- <table class="footer-table">
+          <tr>
+            <td>© 2021 JEWEAL Corporation</td>
+            <td>20/08/2024 12:30:00 AM    User: Admin</td>
+          </tr>
+        </table> -->
+
+        <table class="footer-table" width="100%">
+          <tr>
+            <td>© 2021 JEWEAL Corporation</td>
+            <td style="text-align: right">
+              <span>20/08/2024 12:30:00 AM</span>
+              <span style="margin-left: 10px">User: Admin</span>
+              <span style="margin-left: 10px">page 1 of 1 </span>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const el = document.getElementById("best-quote-no");
+        const quoteNo = el?.dataset?.value;
+
+        if (!quoteNo) {
+          console.warn("Quote No is empty");
+          return;
+        }
+
+        JsBarcode("#barcode-quote", quoteNo, {
+          format: "CODE128",
+          width: 1.2,
+          height: 28,
+          displayValue: false,
+          margin: 0,
+        });
+      });
+
+      function downloadPDF() {
+        const element = document.getElementById("quotation-content");
+
+        const options = {
+          margin: [0, 0, 0, 0],
+          filename: "Quotation-QT-005.pdf",
+          image: { type: "jpeg", quality: 1 },
+          html2canvas: {
+            scale: 2,
+            scrollY: 0,
+            useCORS: true,
+            dpi: 192,
+            letterRendering: true,
+          },
+          jsPDF: {
+            unit: "mm",
+            format: "a4",
+            orientation: "portrait",
+          },
+        };
+
+        const button = document.querySelector(".pdf-button");
+        const originalText = button.textContent;
+        button.textContent = "Generating PDF...";
+        button.disabled = true;
+
+        html2pdf()
+          .set(options)
+          .from(element)
+          .save()
+          .then(() => {
+            button.textContent = originalText;
+            button.disabled = false;
+          })
+          .catch((error) => {
+            console.error("Error generating PDF:", error);
+            alert(
+              "Error generating PDF. Please try again or use Print to PDF option.",
+            );
+            button.textContent = originalText;
+            button.disabled = false;
+          });
+      }
+
+      function printToPDF() {
+        window.print();
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === "p") {
+          e.preventDefault();
+          printToPDF();
+        }
+      });
+    </script>
+  </body>
+</html>
